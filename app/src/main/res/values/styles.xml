@@ -285,6 +285,24 @@
         <item name="shapeAppearance">@style/ShapeAppearance.FindCheapGas.Card</item>
     </style>
 
+    <!-- 하나만 고르는 메뉴(ChoiceMenu)의 한 줄: 고른 항목만 오른쪽에 체크 -->
+    <style name="Widget.FindCheapGas.MenuItem" parent="Widget.FindCheapGas.TextView">
+        <item name="android:textAppearance">@style/TextAppearance.FindCheapGas.Body</item>
+        <item name="android:textColor">?attr/colorOnSurface</item>
+        <item name="android:minHeight">@dimen/touch_target</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:paddingStart">@dimen/space_xl</item>
+        <item name="android:paddingEnd">@dimen/space_l</item>
+        <item name="android:checkMark">@drawable/menu_check</item>
+        <item name="android:background">?attr/selectableItemBackground</item>
+    </style>
+
+    <!-- 길게 눌러 여는 메뉴(즐겨찾기 삭제): ChoiceMenu와 같은 둥근 바탕 -->
+    <style name="Widget.FindCheapGas.PopupMenu" parent="android:Widget.Material.PopupMenu">
+        <item name="android:popupBackground">@drawable/bg_menu</item>
+    </style>
+
     <!-- 스낵바: 반대 색 바탕(밝은 테마는 어둡게), 모서리 12dp, 실행 취소 글자는 반대 색의 강조 색 -->
     <style name="Widget.FindCheapGas.Snackbar" parent="Widget.Material3.Snackbar">
         <item name="shapeAppearance">@style/ShapeAppearance.FindCheapGas.Button</item>

@@ -103,6 +103,7 @@
         <item name="bottomNavigationStyle">@style/Widget.FindCheapGas.BottomNavigation</item>
         <item name="bottomSheetDialogTheme">@style/ThemeOverlay.FindCheapGas.BottomSheetDialog</item>
         <item name="materialAlertDialogTheme">@style/ThemeOverlay.FindCheapGas.MaterialAlertDialog</item>
+        <item name="android:popupMenuStyle">@style/Widget.FindCheapGas.PopupMenu</item>
         <item name="snackbarStyle">@style/Widget.FindCheapGas.Snackbar</item>
         <item name="textInputStyle">@style/Widget.FindCheapGas.TextInputLayout</item>
         <item name="textInputOutlinedStyle">@style/Widget.FindCheapGas.TextInputLayout</item>

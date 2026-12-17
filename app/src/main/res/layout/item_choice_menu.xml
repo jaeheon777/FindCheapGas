@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 하나만 고르는 메뉴(ChoiceMenu)의 한 줄: 왼쪽 이름, 고른 항목만 오른쪽에 체크 -->
+<CheckedTextView xmlns:android="http://schemas.android.com/apk/res/android"
+    style="@style/Widget.FindCheapGas.MenuItem"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content" />

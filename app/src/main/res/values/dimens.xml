@@ -56,6 +56,10 @@
     <dimen name="button_height">52dp</dimen>
     <dimen name="button_height_compact">36dp</dimen>
     <dimen name="list_row_min_height">56dp</dimen>
+    <!-- 눌러서 여는 메뉴 (유종, 반경, 정렬) -->
+    <dimen name="menu_min_width">200dp</dimen>
+    <dimen name="menu_padding_vertical">6dp</dimen>
+    <dimen name="menu_anchor_gap">4dp</dimen>
     <dimen name="list_row_min_height_large">64dp</dimen>
     <!--
         목록 한 줄을 세로로 쌓는 기준 (AmountRowLayout, RowStackRule): 오른쪽 금액 묶음을 한 줄로 놓았을 때

@@ -20,6 +20,9 @@
     <color name="bg_card">#FFFFFFFF</color>
     <!-- 꺼진 스위치 길, 채운 입력칸 -->
     <color name="bg_control">#FFE5E8EB</color>
+    <!-- 눌러서 여는 메뉴. 어두운 테마에서는 뒤의 카드와 구분되게 카드보다 밝다. -->
+    <color name="bg_menu">#FFFFFFFF</color>
+    <color name="menu_stroke">#FFE5E8EB</color>
 
     <!-- 글자 -->
     <color name="text_primary">#FF111111</color>

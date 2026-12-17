@@ -16,13 +16,11 @@ import android.os.Looper;
 import android.provider.Settings;
 import android.util.Log;
 import android.view.LayoutInflater;
-import android.view.Menu;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.inputmethod.EditorInfo;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.EditText;
-import android.widget.PopupMenu;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -32,6 +30,7 @@ import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
+import androidx.appcompat.widget.ListPopupWindow;
 import androidx.coordinatorlayout.widget.CoordinatorLayout;
 import androidx.core.content.ContextCompat;
 import androidx.core.view.ViewCompat;
@@ -57,6 +56,7 @@ import com.example.findcheapgas.model.SortOrder;
 import com.example.findcheapgas.model.StationError;
 import com.example.findcheapgas.model.StationSaving;
 import com.example.findcheapgas.model.UserLocation;
+import com.example.findcheapgas.ui.ChoiceMenu;
 import com.example.findcheapgas.ui.OriginLabels;
 import com.example.findcheapgas.ui.SavingColors;
 import com.example.findcheapgas.ui.detail.RouteAppLauncher;
@@ -93,6 +93,8 @@ import com.kakao.vectormap.label.LabelOptions;
 import com.kakao.vectormap.label.LabelStyle;
 import com.kakao.vectormap.label.LabelStyles;
 
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
@@ -180,6 +182,9 @@ public class MapFragment extends Fragment {
     // 시트를 내린 뒤에 열 메뉴 (필터 칩을 시트를 올린 상태에서 눌렀을 때). 시트가 다시 올라가면 버린다.
     @Nullable
     private Runnable afterSheetCollapsed;
+    // 열려 있는 유종·반경·정렬 메뉴. 화면이 없어질 때 같이 닫는다.
+    @Nullable
+    private ListPopupWindow choiceMenu;
 
     // 시트를 내린 상태의 이득 1위 카드
     private View bestCard;
@@ -367,6 +372,7 @@ public class MapFragment extends Fragment {
     public void onDestroyView() {
         super.onDestroyView();
         mainHandler.removeCallbacksAndMessages(null);
+        dismissChoiceMenu();
         searchInput = null;
         searchModeGroup = null;
         researchButton = null;
@@ -1524,20 +1530,23 @@ public class MapFragment extends Fragment {
                 SortOrder::getLabel, viewModel::setSortOrder);
     }
 
-    /** 하나만 고를 수 있는 팝업 메뉴. 지금 선택한 항목에 체크 표시를 한다. */
+    /** 하나만 고르는 둥근 메뉴를 연다. 지금 선택한 항목에 체크 표시를 한다. */
     private <T> void showChoiceMenu(View anchor, T[] options, T current,
                                     Function<T, String> label, Consumer<T> onChoice) {
-        PopupMenu popup = new PopupMenu(requireContext(), anchor);
-        Menu menu = popup.getMenu();
-        for (int i = 0; i < options.length; i++) {
-            menu.add(Menu.NONE, i, i, label.apply(options[i])).setChecked(options[i] == current);
+        List<String> labels = new ArrayList<>(options.length);
+        for (T option : options) {
+            labels.add(label.apply(option));
         }
-        menu.setGroupCheckable(Menu.NONE, true, true);
-        popup.setOnMenuItemClickListener(item -> {
-            onChoice.accept(options[item.getItemId()]);
-            return true;
-        });
-        popup.show();
+        dismissChoiceMenu();
+        choiceMenu = ChoiceMenu.show(anchor, labels, Arrays.asList(options).indexOf(current),
+                position -> onChoice.accept(options[position]));
+    }
+
+    private void dismissChoiceMenu() {
+        if (choiceMenu != null) {
+            choiceMenu.dismiss();
+            choiceMenu = null;
+        }
     }
 
     /** 필터 칩("휘발유", "5km")과 정렬 버튼을 지금 선택에 맞춘다. */
