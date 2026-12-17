@@ -59,10 +59,9 @@
     <color name="marker_loss_background">#FFD42A33</color>
     <color name="marker_loss_text">#FFFFFFFF</color>
     <color name="marker_selected_border">#FF1A73E8</color>
-    <!-- 지도 위 거리 원 (1km, 3km, 5km). 마커가 묻히지 않게 반투명한 진한 회색 선을 쓴다. 지도가 항상 밝아서 하나로 둔다. -->
-    <color name="map_radius_line">#993C4350</color>
-    <color name="map_radius_label_text">#FF3C4350</color>
-    <color name="map_radius_label_background">#E6FFFFFF</color>
+    <!-- 지도 위 반경 원. 지도 글자와 마커가 그대로 읽히게 안쪽은 투명한 하늘색으로 칠한다. 지도가 항상 밝아서 하나로 둔다. -->
+    <color name="map_radius_fill">#2E38B6FF</color>
+    <color name="map_radius_line">#9938B6FF</color>
 
     <!-- 예상 이득 글자 (목록, 상세, 즐겨찾기, 비교 카드). 비슷은 회색이다. -->
     <color name="saving_gain_text">#FF0B7D3E</color>

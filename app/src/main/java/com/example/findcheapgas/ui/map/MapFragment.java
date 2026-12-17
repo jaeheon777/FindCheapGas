@@ -136,7 +136,7 @@ public class MapFragment extends Fragment {
     private Label myLocationLabel;
     private StationMarkers stationMarkers;
     @Nullable
-    private RadiusCircles radiusCircles;
+    private RadiusCircle radiusCircle;
     // 지도가 고른 반경에 맞춰진 그대로인지. 사용자가 지도를 움직이거나 주유소를 고르면 false가 되고,
     // true인 동안은 이득 1위 카드 높이가 바뀌어 보이는 지도 크기가 달라질 때 다시 맞춘다.
     private boolean cameraFittedToRadius = false;
@@ -253,7 +253,7 @@ public class MapFragment extends Fragment {
         // 지도 중심 기준("이 지역에서 다시 검색")이면 지도가 이미 그 자리에 있으므로 옮기지 않는다 (확대 수준도 그대로).
         // 동 이름이 나중에 붙을 때도 여기로 오는데, 그때도 지도를 옮기지 않는다.
         viewModel.getOrigin().observe(getViewLifecycleOwner(), origin -> {
-            showRadiusCircles();
+            showRadiusCircle();
             if (origin != null && !origin.isMapCenter()) {
                 moveCameraToOrigin(origin, true);
             }
@@ -296,7 +296,7 @@ public class MapFragment extends Fragment {
         viewModel.getRadius().observe(getViewLifecycleOwner(), radius -> {
             renderFilters();
             // 반경을 바꾸면 원을 다시 그리고 그 반경이 다 보이게 확대를 맞춘다 (지도가 준비되기 전이면 아무것도 하지 않음).
-            showRadiusCircles();
+            showRadiusCircle();
             moveCameraToOrigin(viewModel.getOrigin().getValue(), true);
         });
         viewModel.getSortOrder().observe(getViewLifecycleOwner(), sortOrder -> renderFilters());
@@ -377,7 +377,7 @@ public class MapFragment extends Fragment {
         myLocationStyles = null;
         myLocationLabel = null;
         stationMarkers = null;
-        radiusCircles = null;
+        radiusCircle = null;
         cameraFittedToRadius = false;
         mapRunning = false;
         stationSheet = null;
@@ -503,8 +503,8 @@ public class MapFragment extends Fragment {
                         mainHandler.post(() -> onMarkerClick(stationId));
                         return true;
                     });
-                    radiusCircles = RadiusCircles.create(requireContext(), map);
-                    showRadiusCircles();
+                    radiusCircle = RadiusCircle.create(requireContext(), map);
+                    showRadiusCircle();
                     stationMarkers = StationMarkers.create(requireContext(), map);
                     map.setOnCameraMoveStartListener((movedMap, gestureType) -> {
                         if (gestureType != GestureType.Unknown) {
@@ -584,10 +584,10 @@ public class MapFragment extends Fragment {
         }
     }
 
-    /** 조회 위치를 중심으로 고른 반경까지 거리 원을 그린다. */
-    private void showRadiusCircles() {
-        if (radiusCircles != null) {
-            radiusCircles.show(viewModel.getOrigin().getValue(), viewModel.getRadius().getValue());
+    /** 조회 위치를 중심으로 고른 반경의 원을 그린다. */
+    private void showRadiusCircle() {
+        if (radiusCircle != null) {
+            radiusCircle.show(viewModel.getOrigin().getValue(), viewModel.getRadius().getValue());
         }
     }
 

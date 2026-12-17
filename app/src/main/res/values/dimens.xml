@@ -101,11 +101,8 @@
     <dimen name="marker_tail_half_width">5dp</dimen>
     <dimen name="marker_border">1dp</dimen>
     <dimen name="marker_border_selected">2.5dp</dimen>
-    <!-- 지도 위 거리 원과 거리 글자 (비트맵으로 그려서 dp 기준) -->
+    <!-- 지도 위 반경 원 -->
     <dimen name="map_radius_line_width">1.5dp</dimen>
-    <dimen name="map_radius_label_text_size">11dp</dimen>
-    <dimen name="map_radius_label_padding_horizontal">6dp</dimen>
-    <dimen name="map_radius_label_padding_vertical">1dp</dimen>
     <!-- 고른 반경의 원을 지도에 맞출 때 원 바깥에 두는 여백 -->
     <dimen name="map_radius_fit_padding">12dp</dimen>
     <!-- 검색창과 시트 사이가 이보다 낮으면(가로 화면, 아주 큰 글꼴) 원을 다 넣지 않고 반경별로 정한 확대 수준을 쓴다 -->
