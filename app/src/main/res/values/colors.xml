@@ -51,8 +51,8 @@
     <!-- 밝은 지도 위에서 흰 테두리가 보이도록 두는 옅은 그림자 -->
     <color name="my_location_shadow">#33000000</color>
     <!--
-        지도 위 주유소 가격 마커. 진하게 채운 마커는 이득 1위 하나뿐이고, 나머지는 연한 바탕에 같은 계열 글자와 얇은 테두리를 쓴다
-        (초록 이득 / 회색 비슷 / 빨강 손해, 기준 ±1,000원). 주유소가 많아도 1위가 묻히지 않게 하기 위해서다.
+        지도 위 주유소 가격 마커. 진한 초록은 이득 1위 하나뿐이고, 나머지 이득은 연한 초록을 쓴다
+        (연한 초록 이득 / 회색 비슷 / 빨강 손해, 기준 ±1,000원). 초록 마커가 많아도 1위가 묻히지 않게 하기 위해서다.
         지도는 다크 모드에서도 밝은 색이라 마커 색과 범례 점 색도 하나로 둔다 (values-night에 없음).
         마커 글자 대비는 모두 4.5:1 이상이다.
     -->
@@ -62,12 +62,12 @@
     <color name="marker_gain_background">#FFE6F6EC</color>
     <color name="marker_gain_text">#FF0B7D3E</color>
     <color name="marker_gain_border">#FF7CC49A</color>
-    <color name="marker_similar_background">#FFF3F4F6</color>
-    <color name="marker_similar_text">#FF5A616B</color>
-    <color name="marker_similar_border">#FFB4BAC2</color>
-    <color name="marker_loss_background">#FFFDECED</color>
-    <color name="marker_loss_text">#FFC4222B</color>
-    <color name="marker_loss_border">#FFEBA0A5</color>
+    <color name="marker_similar_background">#FF9AA0A6</color>
+    <color name="marker_similar_text">#FF111111</color>
+    <color name="marker_similar_border">#FF9AA0A6</color>
+    <color name="marker_loss_background">#FFD42A33</color>
+    <color name="marker_loss_text">#FFFFFFFF</color>
+    <color name="marker_loss_border">#FFD42A33</color>
     <color name="marker_selected_border">#FF1A73E8</color>
     <!-- 지도 위 반경 원. 지도 글자와 마커가 그대로 읽히게 안쪽은 투명한 하늘색으로 칠한다. 지도가 항상 밝아서 하나로 둔다. -->
     <color name="map_radius_fill">#2E38B6FF</color>
