@@ -50,6 +50,7 @@ import com.example.findcheapgas.model.CarInfo;
 import com.example.findcheapgas.model.FuelType;
 import com.example.findcheapgas.model.GasStation;
 import com.example.findcheapgas.model.LocationPermissionState;
+import com.example.findcheapgas.model.SavingLevel;
 import com.example.findcheapgas.model.SearchOrigin;
 import com.example.findcheapgas.model.SearchRadius;
 import com.example.findcheapgas.model.SortOrder;
@@ -1233,8 +1234,9 @@ public class MapFragment extends Fragment {
         bestCardShowBest.setVisibility(best ? View.GONE : View.VISIBLE);
         String headline = FormatUtil.formatSavingHeadline(saving);
         bestCardHeadline.setText(headline);
+        // 이득 1위는 지도 마커처럼 금액 차이와 관계없이 강조색으로 칠해서 다른 주유소를 볼 때와 구별한다.
         bestCardHeadline.setTextColor(ContextCompat.getColor(requireContext(),
-                SavingColors.heroTextColorOf(saving.getLevel())));
+                SavingColors.heroTextColorOf(best ? SavingLevel.GAIN : saving.getLevel())));
         bestCardName.setText(station.getName());
         String info = getString(R.string.best_card_info, station.getBrandName(),
                 FormatUtil.formatDistance(station.getDistance()), FormatUtil.formatPrice(station.getPrice()));
