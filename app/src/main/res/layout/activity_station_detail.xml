@@ -46,7 +46,9 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/space_xs">
 
+                <!-- 아래 여백은 "계산 내역 보기" 버튼이 있을 때의 값. 버튼을 숨기면 코드에서 위쪽과 같은 여백으로 바꾼다. -->
                 <LinearLayout
+                    android:id="@+id/detail_hero_content"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"

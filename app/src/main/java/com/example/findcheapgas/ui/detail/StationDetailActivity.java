@@ -431,6 +431,10 @@ public class StationDetailActivity extends AppCompatActivity {
             headline.setVisibility(View.GONE);
             basis.setVisibility(View.GONE);
             savingToggle.setVisibility(View.GONE);
+            // 버튼이 없으면 마지막 줄이 가격이라 카드 아래에 붙지 않게 위쪽과 같은 여백을 둔다.
+            View content = findViewById(R.id.detail_hero_content);
+            content.setPaddingRelative(content.getPaddingStart(), content.getPaddingTop(),
+                    content.getPaddingEnd(), content.getPaddingTop());
             return;
         }
         String calculationBasis = FormatUtil.formatCalculationBasis(saving.getCarInfo());
