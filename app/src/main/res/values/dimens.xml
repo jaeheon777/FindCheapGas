@@ -87,7 +87,7 @@
     <dimen name="badge_padding_horizontal">6dp</dimen>
     <dimen name="badge_padding_vertical">1dp</dimen>
     <!-- 지도 색 범례 점 -->
-    <dimen name="legend_dot_size">10dp</dimen>
+    <dimen name="legend_dot_size">12dp</dimen>
 
     <!--
         주유소 목록 시트를 접었을 때 높이: 손잡이 + 이득 1위 카드.
@@ -105,6 +105,11 @@
     <dimen name="marker_tail_half_width">5dp</dimen>
     <dimen name="marker_border">1dp</dimen>
     <dimen name="marker_border_selected">2.5dp</dimen>
+    <!-- 이득 1위 마커는 조금 더 크게 -->
+    <dimen name="marker_best_text_size">15dp</dimen>
+    <dimen name="marker_best_padding_horizontal">11dp</dimen>
+    <dimen name="marker_best_padding_vertical">6dp</dimen>
+    <dimen name="marker_best_border">2dp</dimen>
     <!-- 지도 위 반경 원 -->
     <dimen name="map_radius_line_width">1.5dp</dimen>
     <!-- 고른 반경의 원을 지도에 맞출 때 원 바깥에 두는 여백 -->

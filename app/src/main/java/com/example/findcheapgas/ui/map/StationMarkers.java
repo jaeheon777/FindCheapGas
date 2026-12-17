@@ -36,9 +36,9 @@ import java.util.Map;
 
 /**
  * 지도 위 주유소 가격 마커 (예: "1,659원" 말풍선).
- * 말풍선 색은 예상 이득 구간(SavingLevel)으로 칠한다: 1,000원 이상 이득 초록, 차이 1,000원 미만 회색,
- * 1,000원 이상 손해 빨강. 기준 주유소는 이득 0원이라 회색이다. 선택한 주유소는 파란 테두리로 그린다.
- * 이득 1위(StationSaving.isBest)는 차이가 1,000원 미만이어도 항상 초록으로 칠하고 가격 앞에 "1위"를 붙여서,
+ * 말풍선 색은 예상 이득 구간(SavingLevel)으로 칠한다: 1,000원 이상 이득 연한 초록, 차이 1,000원 미만 연한 회색,
+ * 1,000원 이상 손해 연한 빨강. 기준 주유소는 이득 0원이라 회색이다. 선택한 주유소는 파란 테두리로 그린다.
+ * 이득 1위(StationSaving.isBest)만 차이와 관계없이 진한 초록으로 채우고, 조금 더 크게 그리고, 가격 앞에 "1위"를 붙여서,
  * 이득 1위 카드의 주유소가 지도에서 어디인지 바로 보이게 한다.
  * Label의 tag에 주유소 ID를 넣어 두고, 눌렀을 때 그 ID로 목록과 연결한다.
  */
@@ -164,12 +164,12 @@ class StationMarkers {
         String price = FormatUtil.formatPrice(saving.getStation().getPrice());
         boolean best = saving.isBest();
         String text = best ? context.getString(R.string.marker_best_price, price) : price;
-        SavingLevel level = best ? SavingLevel.GAIN : saving.getLevel();
-        String key = text + "|" + level + "|" + selected;
+        Look look = best ? Look.BEST : Look.of(saving.getLevel());
+        String key = text + "|" + look + "|" + selected;
         LabelStyles styles = styleCache.get(key);
         if (styles == null) {
             styles = labelManager.addLabelStyles(LabelStyles.from(
-                    LabelStyle.from(createBitmap(text, level, selected))
+                    LabelStyle.from(createBitmap(text, look, selected))
                             .setAnchorPoint(0.5f, 1f)     // 말풍선 꼬리 끝이 주유소 위치에 오도록
                             .setApplyDpScale(false)));    // 비트맵을 이미 dp 기준 크기로 그렸다.
             styleCache.put(key, styles);
@@ -178,18 +178,21 @@ class StationMarkers {
     }
 
     /** 아래쪽에 꼬리가 달린 둥근 말풍선에 가격을 쓴다. */
-    private Bitmap createBitmap(String text, SavingLevel level, boolean selected) {
+    private Bitmap createBitmap(String text, Look look, boolean selected) {
         Resources res = context.getResources();
-        float paddingH = res.getDimension(R.dimen.marker_padding_horizontal);
-        float paddingV = res.getDimension(R.dimen.marker_padding_vertical);
+        boolean best = look == Look.BEST;
+        float paddingH = res.getDimension(best ? R.dimen.marker_best_padding_horizontal
+                : R.dimen.marker_padding_horizontal);
+        float paddingV = res.getDimension(best ? R.dimen.marker_best_padding_vertical : R.dimen.marker_padding_vertical);
         float tailHeight = res.getDimension(R.dimen.marker_tail_height);
         float tailHalfWidth = res.getDimension(R.dimen.marker_tail_half_width);
-        float border = res.getDimension(selected ? R.dimen.marker_border_selected : R.dimen.marker_border);
+        float border = res.getDimension(selected ? R.dimen.marker_border_selected
+                : best ? R.dimen.marker_best_border : R.dimen.marker_border);
 
         Paint textPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-        textPaint.setTextSize(res.getDimension(R.dimen.marker_text_size));
+        textPaint.setTextSize(res.getDimension(best ? R.dimen.marker_best_text_size : R.dimen.marker_text_size));
         textPaint.setTypeface(AppFonts.of(context, Typeface.BOLD));
-        textPaint.setColor(color(textColorOf(level)));
+        textPaint.setColor(color(look.text));
         Paint.FontMetrics metrics = textPaint.getFontMetrics();
         float textHeight = metrics.descent - metrics.ascent;
 
@@ -216,13 +219,13 @@ class StationMarkers {
         Canvas canvas = new Canvas(bitmap);
 
         Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG);
-        fill.setColor(color(backgroundColorOf(level)));
+        fill.setColor(color(look.background));
         canvas.drawPath(shape, fill);
 
         Paint stroke = new Paint(Paint.ANTI_ALIAS_FLAG);
         stroke.setStyle(Paint.Style.STROKE);
         stroke.setStrokeWidth(border);
-        stroke.setColor(color(selected ? R.color.marker_selected_border : backgroundColorOf(level)));
+        stroke.setColor(color(selected ? R.color.marker_selected_border : look.border));
         canvas.drawPath(shape, stroke);
 
         float baseline = body.top + border / 2 + paddingV - metrics.ascent;
@@ -230,25 +233,32 @@ class StationMarkers {
         return bitmap;
     }
 
-    private static int backgroundColorOf(SavingLevel level) {
-        switch (level) {
-            case GAIN:
-                return R.color.marker_gain_background;
-            case LOSS:
-                return R.color.marker_loss_background;
-            default:
-                return R.color.marker_similar_background;
-        }
-    }
+    /** 마커 모양: 이득 1위 또는 예상 이득 구간별 색 */
+    private enum Look {
+        BEST(R.color.marker_best_background, R.color.marker_best_text, R.color.marker_best_border),
+        GAIN(R.color.marker_gain_background, R.color.marker_gain_text, R.color.marker_gain_border),
+        SIMILAR(R.color.marker_similar_background, R.color.marker_similar_text, R.color.marker_similar_border),
+        LOSS(R.color.marker_loss_background, R.color.marker_loss_text, R.color.marker_loss_border);
 
-    private static int textColorOf(SavingLevel level) {
-        switch (level) {
-            case GAIN:
-                return R.color.marker_gain_text;
-            case LOSS:
-                return R.color.marker_loss_text;
-            default:
-                return R.color.marker_similar_text;
+        final int background;
+        final int text;
+        final int border;
+
+        Look(int background, int text, int border) {
+            this.background = background;
+            this.text = text;
+            this.border = border;
+        }
+
+        static Look of(SavingLevel level) {
+            switch (level) {
+                case GAIN:
+                    return GAIN;
+                case LOSS:
+                    return LOSS;
+                default:
+                    return SIMILAR;
+            }
         }
     }
 

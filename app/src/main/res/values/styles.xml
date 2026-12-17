@@ -432,7 +432,7 @@
     </style>
 
     <!-- ===== 화면 조각 ===== -->
-    <!-- 마커 색 안내 한 줄: 색 점 + 설명 (점 색은 각 TextView의 drawableTint) -->
+    <!-- 마커 색 안내 한 줄: 색 점 + 설명 (점은 각 TextView의 drawableStartCompat) -->
     <style name="Widget.FindCheapGas.MapLegendItem" parent="">
         <item name="android:drawablePadding">@dimen/space_m</item>
         <item name="android:gravity">center_vertical</item>
@@ -440,7 +440,6 @@
         <item name="android:paddingBottom">@dimen/space_s</item>
         <item name="android:textAppearance">?attr/textAppearanceBodyMedium</item>
         <item name="android:textColor">?attr/colorOnSurface</item>
-        <item name="drawableStartCompat">@drawable/bg_legend_dot</item>
     </style>
 
     <!-- 길찾기 앱 선택창의 한 줄 (앱 이름, 설치 여부) -->

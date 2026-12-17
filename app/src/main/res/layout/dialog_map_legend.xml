@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
     마커 색 안내 (목록 머리줄의 (?) 버튼). 색만으로 구분하지 않도록 색 점 옆에 글자를 함께 쓴다.
-    이득 1위(항상 초록 + "1위") / 초록 이득 / 회색 비슷(±1,000원) / 빨강 손해, 아래에 추정치라는 안내.
+    이득 1위(진한 초록 + "1위") / 연한 초록 이득 / 회색 비슷(±1,000원) / 연한 빨강 손해, 아래에 추정치라는 안내.
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
@@ -18,28 +18,28 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="@string/map_legend_best"
-        app:drawableTint="@color/marker_gain_background" />
+        app:drawableStartCompat="@drawable/legend_dot_best" />
 
     <TextView
         style="@style/Widget.FindCheapGas.MapLegendItem"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="@string/map_legend_gain"
-        app:drawableTint="@color/marker_gain_background" />
+        app:drawableStartCompat="@drawable/legend_dot_gain" />
 
     <TextView
         style="@style/Widget.FindCheapGas.MapLegendItem"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="@string/map_legend_similar"
-        app:drawableTint="@color/marker_similar_background" />
+        app:drawableStartCompat="@drawable/legend_dot_similar" />
 
     <TextView
         style="@style/Widget.FindCheapGas.MapLegendItem"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="@string/map_legend_loss"
-        app:drawableTint="@color/marker_loss_background" />
+        app:drawableStartCompat="@drawable/legend_dot_loss" />
 
     <TextView
         android:layout_width="match_parent"
