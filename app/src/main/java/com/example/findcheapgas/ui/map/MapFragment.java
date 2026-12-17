@@ -590,7 +590,7 @@ public class MapFragment extends Fragment {
         }
     }
 
-    /** 조회 위치를 중심으로 고른 반경의 원을 그린다. */
+    /** 내 위치 기준으로 조회 중이면 고른 반경의 원을 그리고, 다른 곳을 조회 중이면 숨긴다. */
     private void showRadiusCircle() {
         if (radiusCircle != null) {
             radiusCircle.show(viewModel.getOrigin().getValue(), viewModel.getRadius().getValue());

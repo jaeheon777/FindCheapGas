@@ -22,7 +22,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * 조회 위치를 중심으로 고른 반경(1km, 3km, 5km 중 하나)을 보여주는 원 하나.
+ * 내 위치를 중심으로 고른 반경(1km, 3km, 5km 중 하나)을 보여주는 원 하나. 검색한 장소나 지도 중심처럼
+ * 다른 곳을 조회할 때는 원이 옮겨 다니지 않게 숨긴다.
  * 직선거리이고 반경 필터와 같은 방법으로 잰다. 지도 글자와 가격 마커가 그대로 읽히도록 안쪽을 투명한 하늘색으로 칠한다.
  */
 class RadiusCircle {
@@ -50,9 +51,16 @@ class RadiusCircle {
         this.layer = layer;
     }
 
-    /** 이전 원을 지우고 다시 그린다. 위치와 반경이 그대로면 아무것도 하지 않는다. */
+    /** 이전 원을 지우고 다시 그린다. 내 위치 기준이 아니면 지우기만 하고, 위치와 반경이 그대로면 아무것도 하지 않는다. */
     void show(@Nullable SearchOrigin origin, @Nullable SearchRadius radius) {
         if (origin == null || radius == null) {
+            return;
+        }
+        if (!origin.isUserLocation()) {
+            if (shownRadius != null) {
+                layer.removeAll();
+                shownRadius = null;
+            }
             return;
         }
         if (radius == shownRadius && origin.getLatitude() == shownLatitude

@@ -86,6 +86,11 @@ public final class SearchOrigin {
         return kind == Kind.MY_LOCATION && locationSource == UserLocation.Source.DEFAULT;
     }
 
+    /** 실제 내 위치를 기준으로 조회하는 중인지 (검색한 장소, 지도 중심, 기본 위치면 false) */
+    public boolean isUserLocation() {
+        return kind == Kind.MY_LOCATION && !isDefaultLocation();
+    }
+
     /** 종류와 좌표가 같은지 (이름만 다른 같은 조회 위치인지) */
     public boolean isSamePosition(@Nullable SearchOrigin other) {
         return other != null && other.kind == kind
