@@ -93,6 +93,8 @@ public class StationDetailActivity extends AppCompatActivity {
     private DetailViewModel viewModel;
     private FuelType selectedFuelType;
     private MaterialButton favoriteButton;
+    // 아래 버튼이 세 개일 때 즐겨찾기를 북마크 아이콘만 있는 버튼으로 보여주는지
+    private boolean favoriteIconOnly;
     private boolean savingExpanded;
     private View savingSection;
     private MaterialButton savingToggle;
@@ -275,6 +277,10 @@ public class StationDetailActivity extends AppCompatActivity {
             finish();
         });
         setUpRouteButton(intent);
+        favoriteIconOnly = fromFavorites && findViewById(R.id.detail_route_button).getVisibility() == View.VISIBLE;
+        if (favoriteIconOnly) {
+            shrinkFavoriteButton();
+        }
         findViewById(R.id.detail_actions).setVisibility(View.VISIBLE);
     }
 
@@ -296,6 +302,18 @@ public class StationDetailActivity extends AppCompatActivity {
                 RouteAppLauncher.showChooser(this, name != null ? name : "", latitude, longitude));
     }
 
+    /** 세 버튼의 글자가 한 줄에 들어가게 즐겨찾기 버튼을 북마크 아이콘만 있는 정사각형으로 줄인다. */
+    private void shrinkFavoriteButton() {
+        LinearLayout.LayoutParams params = (LinearLayout.LayoutParams) favoriteButton.getLayoutParams();
+        params.width = getResources().getDimensionPixelSize(R.dimen.button_height);
+        params.weight = 0;
+        favoriteButton.setLayoutParams(params);
+        favoriteButton.setMinWidth(0);
+        favoriteButton.setMinimumWidth(0);
+        favoriteButton.setPaddingRelative(0, favoriteButton.getPaddingTop(), 0, favoriteButton.getPaddingBottom());
+        favoriteButton.setIconPadding(0);
+    }
+
     /** 즐겨찾기로 저장할 값. 주소는 상세 조회가 끝났으면 그 주소, 아니면 넘겨받은 주소(없으면 null). */
     private FavoriteStation favoriteFrom(Intent intent, String stationId) {
         StationDetail detail = viewModel.getDetail().getValue();
@@ -308,11 +326,15 @@ public class StationDetailActivity extends AppCompatActivity {
                 System.currentTimeMillis());
     }
 
-    /** 즐겨찾기면 채운 북마크와 "즐겨찾기됨", 아니면 빈 북마크와 "즐겨찾기" */
+    /** 즐겨찾기면 채운 북마크와 "즐겨찾기됨", 아니면 빈 북마크와 "즐겨찾기". 버튼이 세 개면 글자 없이 북마크만 */
     private void renderFavoriteButton(Boolean favorite) {
         boolean saved = Boolean.TRUE.equals(favorite);
         favoriteButton.setIconResource(saved ? R.drawable.ic_bookmark : R.drawable.ic_bookmark_border);
-        favoriteButton.setText(saved ? R.string.detail_favorite_saved : R.string.detail_favorite_add);
+        if (favoriteIconOnly) {
+            favoriteButton.setText(null);
+        } else {
+            favoriteButton.setText(saved ? R.string.detail_favorite_saved : R.string.detail_favorite_add);
+        }
         favoriteButton.setContentDescription(getString(saved
                 ? R.string.detail_favorite_remove_description : R.string.detail_favorite_add_description));
     }
