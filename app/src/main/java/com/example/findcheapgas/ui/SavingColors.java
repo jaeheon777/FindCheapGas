@@ -4,6 +4,7 @@ import androidx.annotation.ColorRes;
 
 import com.example.findcheapgas.R;
 import com.example.findcheapgas.model.SavingLevel;
+import com.example.findcheapgas.model.StationSaving;
 
 /**
  * 예상 이득 구간별 글자색 (초록 이득, 회색 비슷, 빨강 손해).
@@ -25,6 +26,12 @@ public final class SavingColors {
             default:
                 return R.color.saving_similar_text;
         }
+    }
+
+    /** 주유소 한 곳의 주인공 숫자 색. 이득 1위는 지도 마커처럼 금액 차이와 관계없이 이득 색이다. */
+    @ColorRes
+    public static int heroTextColorOf(StationSaving saving) {
+        return heroTextColorOf(saving.isBest() ? SavingLevel.GAIN : saving.getLevel());
     }
 
     @ColorRes

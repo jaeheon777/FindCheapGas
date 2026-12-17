@@ -397,6 +397,7 @@ public class StationDetailActivity extends AppCompatActivity {
     /**
      * 맨 위 카드의 주인공 숫자와 그 아래 한 줄.
      * - 이득: "약 2,583원 아낄 수 있어요"(초록, 어두운 테마는 라임), 손해: "약 1,200원 더 들어요"(빨강), 비슷: "가장 가까운 곳과 비슷해요"(회색)
+     * - 이득 1위는 어느 문구든 이득 색(초록, 어두운 테마는 라임)으로 칠해서 지도 탭 카드와 같게 한다.
      * - 아래 한 줄: "역삼셀프주유소보다 · 내 차 기준 · 연비 15km/L · 40L" (기준 주유소 이름 + 계산 기준)
      * - 이 주유소가 기준 주유소 자신이면 "가장 가까운 주유소예요" / "다른 곳과 비교하는 기준이에요 · 계산 기준"
      * 계산 결과가 없으면(즐겨찾기 탭에서 5km 밖 등) 숫자와 계산 내역 버튼을 숨긴다.
@@ -418,7 +419,7 @@ public class StationDetailActivity extends AppCompatActivity {
             headline.setText(FormatUtil.formatSavingHeadline(saving));
             basis.setText(getString(R.string.detail_hero_basis, saving.getBaseline().getName(), calculationBasis));
         }
-        headline.setTextColor(ContextCompat.getColor(this, SavingColors.heroTextColorOf(saving.getLevel())));
+        headline.setTextColor(ContextCompat.getColor(this, SavingColors.heroTextColorOf(saving)));
         headline.setVisibility(View.VISIBLE);
         basis.setVisibility(View.VISIBLE);
         savingToggle.setVisibility(View.VISIBLE);
