@@ -20,14 +20,17 @@
     <string name="map_error">지도를 불러오지 못했어요.\n잠시 후 앱을 다시 열어 주세요</string>
     <string name="map_key_missing">지도를 불러오지 못했어요.\n카카오 네이티브 앱 키가 설정되지 않았어요. local.properties에 키를 넣고 앱을 다시 빌드해 주세요</string>
 
+    <!-- 지도 마커: 이득 1위 주유소 (예: 1위 1,589원) -->
+    <string name="marker_best_price">1위 %1$s</string>
     <!-- 마커 색 범례 -->
+    <string name="map_legend_best">초록 \"1위\": 지금 조건에서 가장 유리한 곳이에요. 차이가 1,000원 미만이어도 초록이에요</string>
     <string name="map_legend_gain">초록: 약 1,000원 이상 아낄 수 있어요</string>
     <string name="map_legend_similar">회색: 차이가 1,000원 미만이라 비슷해요</string>
     <string name="map_legend_loss">빨강: 약 1,000원 이상 더 들어요</string>
     <string name="map_legend_title">마커 색 안내</string>
     <string name="map_legend_note">가장 가까운 주유소와 비교한 금액이에요. 내 차 정보, 할인, 이동 비용으로 계산한 예상 금액이라 실제와 다를 수 있어요.</string>
     <string name="map_legend_confirm">확인</string>
-    <string name="map_legend_description">마커 색 안내. 초록은 가장 가까운 곳보다 1,000원 이상 이득, 회색은 차이 1,000원 미만, 빨강은 1,000원 이상 손해</string>
+    <string name="map_legend_description">마커 색 안내. 1위 표시는 지금 조건에서 가장 유리한 곳, 초록은 가장 가까운 곳보다 1,000원 이상 이득, 회색은 차이 1,000원 미만, 빨강은 1,000원 이상 손해</string>
 
     <!-- 지도 위 검색창 -->
     <string name="search_mode_place">장소</string>

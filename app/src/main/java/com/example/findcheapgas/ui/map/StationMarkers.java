@@ -38,6 +38,8 @@ import java.util.Map;
  * 지도 위 주유소 가격 마커 (예: "1,659원" 말풍선).
  * 말풍선 색은 예상 이득 구간(SavingLevel)으로 칠한다: 1,000원 이상 이득 초록, 차이 1,000원 미만 회색,
  * 1,000원 이상 손해 빨강. 기준 주유소는 이득 0원이라 회색이다. 선택한 주유소는 파란 테두리로 그린다.
+ * 이득 1위(StationSaving.isBest)는 차이가 1,000원 미만이어도 항상 초록으로 칠하고 가격 앞에 "1위"를 붙여서,
+ * 이득 1위 카드의 주유소가 지도에서 어디인지 바로 보이게 한다.
  * Label의 tag에 주유소 ID를 넣어 두고, 눌렀을 때 그 ID로 목록과 연결한다.
  */
 class StationMarkers {
@@ -159,8 +161,10 @@ class StationMarkers {
     }
 
     private LabelStyles stylesFor(StationSaving saving, boolean selected) {
-        String text = FormatUtil.formatPrice(saving.getStation().getPrice());
-        SavingLevel level = saving.getLevel();
+        String price = FormatUtil.formatPrice(saving.getStation().getPrice());
+        boolean best = saving.isBest();
+        String text = best ? context.getString(R.string.marker_best_price, price) : price;
+        SavingLevel level = best ? SavingLevel.GAIN : saving.getLevel();
         String key = text + "|" + level + "|" + selected;
         LabelStyles styles = styleCache.get(key);
         if (styles == null) {
