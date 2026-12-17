@@ -62,6 +62,8 @@ import com.example.findcheapgas.ui.SavingColors;
 import com.example.findcheapgas.ui.detail.RouteAppLauncher;
 import com.example.findcheapgas.ui.detail.StationDetailActivity;
 import com.example.findcheapgas.ui.onboarding.OnboardingActivity;
+import com.example.findcheapgas.util.CoordinateConverter;
+import com.example.findcheapgas.util.DistanceCircle;
 import com.example.findcheapgas.util.FormatUtil;
 import com.example.findcheapgas.util.PlaceCompareBuilder;
 import com.example.findcheapgas.util.StationListBuilder;
@@ -74,6 +76,7 @@ import com.google.android.material.chip.Chip;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import com.google.android.material.snackbar.Snackbar;
+import com.kakao.vectormap.GestureType;
 import com.kakao.vectormap.KakaoMap;
 import com.kakao.vectormap.KakaoMapReadyCallback;
 import com.kakao.vectormap.LatLng;
@@ -105,8 +108,8 @@ public class MapFragment extends Fragment {
             Manifest.permission.ACCESS_COARSE_LOCATION
     };
 
-    // 주변 1~3km가 한 화면에 보이는 정도
-    private static final int DEFAULT_ZOOM_LEVEL = 15;
+    // 지도가 처음 열릴 때의 확대 수준. 조회 위치가 정해지면 고른 반경이 다 보이게 다시 맞춘다 (moveCameraToOrigin).
+    private static final int DEFAULT_ZOOM_LEVEL = 13;
     private static final int CAMERA_ANIMATION_MS = 500;
     // 시트를 올린 정도(0~1)에 곱해서 다시 검색 버튼을 흐리게 한다. 5면 내린 상태에서 20%쯤 올렸을 때 다 사라진다.
     private static final float RESEARCH_FADE_SPEED = 5f;
@@ -132,6 +135,11 @@ public class MapFragment extends Fragment {
     private LabelStyles myLocationStyles;
     private Label myLocationLabel;
     private StationMarkers stationMarkers;
+    @Nullable
+    private RadiusCircles radiusCircles;
+    // 지도가 고른 반경에 맞춰진 그대로인지. 사용자가 지도를 움직이거나 주유소를 고르면 false가 되고,
+    // true인 동안은 이득 1위 카드 높이가 바뀌어 보이는 지도 크기가 달라질 때 다시 맞춘다.
+    private boolean cameraFittedToRadius = false;
     private boolean mapRunning = false;
     // 두 번 빨리 눌러서 상세 화면이 두 개 열리지 않게 한다. 상세 화면이 닫히면 풀린다.
     private boolean detailOpening = false;
@@ -245,6 +253,7 @@ public class MapFragment extends Fragment {
         // 지도 중심 기준("이 지역에서 다시 검색")이면 지도가 이미 그 자리에 있으므로 옮기지 않는다 (확대 수준도 그대로).
         // 동 이름이 나중에 붙을 때도 여기로 오는데, 그때도 지도를 옮기지 않는다.
         viewModel.getOrigin().observe(getViewLifecycleOwner(), origin -> {
+            showRadiusCircles();
             if (origin != null && !origin.isMapCenter()) {
                 moveCameraToOrigin(origin, true);
             }
@@ -284,7 +293,12 @@ public class MapFragment extends Fragment {
         viewModel.getLocationEnabled().observe(getViewLifecycleOwner(), enabled -> renderBestCard());
 
         viewModel.getFuelType().observe(getViewLifecycleOwner(), fuelType -> renderFilters());
-        viewModel.getRadius().observe(getViewLifecycleOwner(), radius -> renderFilters());
+        viewModel.getRadius().observe(getViewLifecycleOwner(), radius -> {
+            renderFilters();
+            // 반경을 바꾸면 원을 다시 그리고 그 반경이 다 보이게 확대를 맞춘다 (지도가 준비되기 전이면 아무것도 하지 않음).
+            showRadiusCircles();
+            moveCameraToOrigin(viewModel.getOrigin().getValue(), true);
+        });
         viewModel.getSortOrder().observe(getViewLifecycleOwner(), sortOrder -> renderFilters());
         // 칩 글자는 저장된 필터를 지금 브랜드 설정에 맞게 정리한 값으로 쓰므로 둘 다 본다.
         viewModel.getBrandFilter().observe(getViewLifecycleOwner(), filter -> renderBrandChip());
@@ -363,6 +377,8 @@ public class MapFragment extends Fragment {
         myLocationStyles = null;
         myLocationLabel = null;
         stationMarkers = null;
+        radiusCircles = null;
+        cameraFittedToRadius = false;
         mapRunning = false;
         stationSheet = null;
         sheetBehavior = null;
@@ -477,8 +493,8 @@ public class MapFragment extends Fragment {
                         return;
                     }
                     kakaoMap = map;
-                    // 아래 시트(손잡이 + 이득 1위 카드)에 가리는 만큼 지도 중심을 위로 올린다.
-                    applyMapBottomPadding();
+                    // 위쪽 검색창·필터 줄과 아래 시트(손잡이 + 이득 1위 카드)에 가리지 않는 자리의 가운데를 지도 중심으로 쓴다.
+                    applyMapPadding();
                     map.setOnLabelClickListener((clickedMap, layer, label) -> {
                         String stationId = stationMarkers != null ? stationMarkers.stationIdOf(layer, label) : null;
                         if (stationId == null) {
@@ -487,7 +503,14 @@ public class MapFragment extends Fragment {
                         mainHandler.post(() -> onMarkerClick(stationId));
                         return true;
                     });
+                    radiusCircles = RadiusCircles.create(requireContext(), map);
+                    showRadiusCircles();
                     stationMarkers = StationMarkers.create(requireContext(), map);
+                    map.setOnCameraMoveStartListener((movedMap, gestureType) -> {
+                        if (gestureType != GestureType.Unknown) {
+                            mainHandler.post(() -> cameraFittedToRadius = false);
+                        }
+                    });
                     // 지도를 움직여도 조회하지 않는다. 이동이 끝나면 지도 중심만 알려서 다시 검색 버튼을 보여줄지 정한다.
                     map.setOnCameraMoveEndListener((movedMap, position, gestureType) -> {
                         LatLng center = position.getPosition();
@@ -561,17 +584,60 @@ public class MapFragment extends Fragment {
         }
     }
 
-    /** 지도 중심을 조회 위치로 옮긴다. */
+    /** 조회 위치를 중심으로 고른 반경까지 거리 원을 그린다. */
+    private void showRadiusCircles() {
+        if (radiusCircles != null) {
+            radiusCircles.show(viewModel.getOrigin().getValue(), viewModel.getRadius().getValue());
+        }
+    }
+
+    /**
+     * 지도 중심을 조회 위치로 옮기고, 고른 반경의 원이 검색창과 시트 사이에 다 보이게 확대를 맞춘다.
+     * 가로 화면처럼 그 사이가 좁으면 원을 다 넣으려다 지도가 지나치게 축소되므로 반경별로 정한 확대 수준을 쓴다.
+     */
     private void moveCameraToOrigin(SearchOrigin origin, boolean animate) {
         if (kakaoMap == null || origin == null) {
             return; // 지도가 준비되면 onMapReady에서 다시 호출된다.
         }
-        LatLng position = LatLng.from(origin.getLatitude(), origin.getLongitude());
-        CameraUpdate update = CameraUpdateFactory.newCenterPosition(position, DEFAULT_ZOOM_LEVEL);
+        SearchRadius radius = viewModel.getRadius().getValue();
+        CameraUpdate update = canFitCircle() ? fitCircle(origin, radius)
+                : CameraUpdateFactory.newCenterPosition(
+                        LatLng.from(origin.getLatitude(), origin.getLongitude()), zoomLevelOf(radius));
+        cameraFittedToRadius = true;
         if (animate) {
             kakaoMap.moveCamera(update, CameraAnimation.from(CAMERA_ANIMATION_MS));
         } else {
             kakaoMap.moveCamera(update);
+        }
+    }
+
+    /** 검색창·필터 줄과 시트 사이에 원을 다 넣을 만한 높이가 있는지 */
+    private boolean canFitCircle() {
+        int visibleHeight = mapView == null ? 0 : mapView.getHeight() - mapTopPadding() - mapBottomPadding();
+        return visibleHeight >= getResources().getDimensionPixelSize(R.dimen.map_radius_fit_min_height);
+    }
+
+    private CameraUpdate fitCircle(SearchOrigin origin, SearchRadius radius) {
+        // 원의 동서남북 네 점
+        List<CoordinateConverter.Wgs84> edges = DistanceCircle.points(origin.getLatitude(), origin.getLongitude(),
+                radius.getMeters(), 4);
+        LatLng[] points = new LatLng[edges.size()];
+        for (int i = 0; i < points.length; i++) {
+            points[i] = LatLng.from(edges.get(i).latitude, edges.get(i).longitude);
+        }
+        return CameraUpdateFactory.fitMapPoints(points,
+                getResources().getDimensionPixelSize(R.dimen.map_radius_fit_padding));
+    }
+
+    /** 화면이 낮아 원을 다 넣을 수 없을 때의 확대 수준. 세로 화면에서 원을 맞췄을 때와 비슷한 크기다. */
+    private static int zoomLevelOf(SearchRadius radius) {
+        switch (radius) {
+            case KM_1:
+                return 14;
+            case KM_3:
+                return 13;
+            default:
+                return 12;
         }
     }
 
@@ -862,6 +928,7 @@ public class MapFragment extends Fragment {
     /**
      * 시트를 내렸을 때 손잡이와 이득 1위 카드가 딱 보이도록 peek 높이를 카드 아래 끝에 맞추고,
      * 지도 아래 여백도 같은 값으로 바꿔서 지도 중심이 카드에 가리지 않게 한다.
+     * 지도를 고른 반경에 맞춘 그대로면 남은 자리에 원이 다 보이게 다시 맞춘다.
      */
     private void fitPeekToBestCard() {
         if (sheetBehavior == null || bestCard == null || bestCard.getHeight() == 0) {
@@ -875,7 +942,10 @@ public class MapFragment extends Fragment {
         }
         appliedPeekHeight = peek;
         sheetBehavior.setPeekHeight(peek, sheetBehavior.getState() == BottomSheetBehavior.STATE_COLLAPSED);
-        applyMapBottomPadding();
+        applyMapPadding();
+        if (cameraFittedToRadius && !sheetHiddenForKeyboard) {
+            moveCameraToOrigin(viewModel.getOrigin().getValue(), false);
+        }
         fitSheetHeight();
     }
 
@@ -901,20 +971,26 @@ public class MapFragment extends Fragment {
         }
     }
 
-    /** 지도 아래 여백: 시트를 내린 상태의 높이(peek), 키보드 때문에 시트를 숨긴 동안은 0. */
-    private void applyMapBottomPadding() {
-        if (kakaoMap == null) {
-            return;
+    /**
+     * 지도 위 여백: 검색창과 필터 줄이 가리는 높이.
+     * 지도 아래 여백: 시트를 내린 상태의 높이(peek), 키보드 때문에 시트를 숨긴 동안은 0.
+     */
+    private void applyMapPadding() {
+        if (kakaoMap != null) {
+            kakaoMap.setPadding(0, mapTopPadding(), 0, mapBottomPadding());
         }
-        int bottom;
+    }
+
+    private int mapTopPadding() {
+        return topBar != null && filterScroll != null ? topBar.getTop() + filterScroll.getBottom() : 0;
+    }
+
+    private int mapBottomPadding() {
         if (sheetHiddenForKeyboard) {
-            bottom = 0;
-        } else if (appliedPeekHeight > 0) {
-            bottom = appliedPeekHeight;
-        } else {
-            bottom = getResources().getDimensionPixelSize(R.dimen.station_sheet_peek_height);
+            return 0;
         }
-        kakaoMap.setPadding(0, 0, 0, bottom);
+        return appliedPeekHeight > 0 ? appliedPeekHeight
+                : getResources().getDimensionPixelSize(R.dimen.station_sheet_peek_height);
     }
 
     // ---------- 키보드가 보이는 동안 시트 숨기기 ----------
@@ -955,7 +1031,7 @@ public class MapFragment extends Fragment {
         sheetHiddenForKeyboard = true;
         sheetBehavior.setHideable(true);
         sheetBehavior.setState(BottomSheetBehavior.STATE_HIDDEN);
-        applyMapBottomPadding();
+        applyMapPadding();
         renderMyLocationButton();
     }
 
@@ -969,7 +1045,7 @@ public class MapFragment extends Fragment {
         sheetBehavior.setState(BottomSheetBehavior.STATE_COLLAPSED);
         // 다시 아래로 끌어 숨길 수 없게 되돌린다 (setState 뒤라 상태는 내린 상태로 움직이는 중).
         sheetBehavior.setHideable(false);
-        applyMapBottomPadding();
+        applyMapPadding();
         renderMyLocationButton();
     }
 
@@ -1171,6 +1247,7 @@ public class MapFragment extends Fragment {
         if (best == null) {
             return;
         }
+        cameraFittedToRadius = false;
         if (kakaoMap != null) {
             kakaoMap.moveCamera(CameraUpdateFactory.newCenterPosition(LatLng.from(
                     best.getStation().getLatitude(), best.getStation().getLongitude())),
@@ -1208,6 +1285,8 @@ public class MapFragment extends Fragment {
                 return;
             }
         }
+        // 고른 주유소에 따라 카드 높이가 달라져도 지도는 그대로 둔다.
+        cameraFittedToRadius = false;
         viewModel.selectStation(stationId);
         scrollListTo(stationId);
     }
@@ -1253,6 +1332,7 @@ public class MapFragment extends Fragment {
         if (sheetBehavior != null) {
             sheetBehavior.setState(BottomSheetBehavior.STATE_COLLAPSED);
         }
+        cameraFittedToRadius = false;
         if (kakaoMap != null) {
             kakaoMap.moveCamera(CameraUpdateFactory.newCenterPosition(
                     LatLng.from(station.getLatitude(), station.getLongitude())));
